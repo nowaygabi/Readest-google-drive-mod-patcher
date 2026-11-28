@@ -58,14 +58,12 @@ const LOCALES = 'apps/readest-app/public/locales/';
  */
 const NON_BUILD_SUBMODULES = ['apps/readest-app/.claude/skills/gstack'];
 const VENDOR_LEAVES = [
-  'prepare-public-vendor',
-  'copy-pdfjs-js',
+  'prepare-vendor',
+  'copy-pdfjs-worker',
   'copy-pdfjs-wasm',
   'copy-pdfjs-fonts',
   'copy-flatten-pdfjs-annotation-layer-css',
   'copy-flatten-pdfjs-text-layer-css',
-  'copy-simplecc',
-  'copy-jieba',
 ];
 
 const q = (p) => `"${p}"`; // quote a path for the shell (handles the space in the folder name)
