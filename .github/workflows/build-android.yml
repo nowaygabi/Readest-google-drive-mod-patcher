@@ -36,13 +36,19 @@ jobs:
         with:
           targets: aarch64-linux-android
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK and NDK packages
         shell: pwsh
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          $sdkRoot = $env:ANDROID_HOME
+          if (-not $sdkRoot) { $sdkRoot = $env:ANDROID_SDK_ROOT }
+          if (-not $sdkRoot) { throw "ANDROID_HOME/ANDROID_SDK_ROOT is not configured on this runner" }
+          $sdkmanager = Get-ChildItem (Join-Path $sdkRoot "cmdline-tools") -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (-not $sdkmanager) { throw "Android command-line tools were not found" }
+          $sdkmanagerPath = Join-Path $sdkmanager.FullName "bin\sdkmanager.bat"
+          1..100 | ForEach-Object { "y" } | & $sdkmanagerPath --licenses
+          if ($LASTEXITCODE -ne 0) { throw "Android SDK license acceptance failed" }
+          & $sdkmanagerPath "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          if ($LASTEXITCODE -ne 0) { throw "Android SDK package installation failed" }
           $stubDir = Join-Path $env:ANDROID_HOME "ndk\27.2.12479018\toolchains\llvm\prebuilt\windows-x86_64\sysroot\usr\lib\aarch64-linux-android\26"
           New-Item -ItemType Directory -Force -Path $stubDir | Out-Null
           New-Item -ItemType File -Force -Path (Join-Path $stubDir "libadvapi32.a") | Out-Null
