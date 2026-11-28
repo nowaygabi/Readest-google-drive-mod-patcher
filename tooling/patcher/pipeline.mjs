@@ -603,7 +603,7 @@ async function buildInWork(onLine, release = false) {
     return fail(onLine, 'submodule init');
 
   onLine('==> Install dependencies');
-  if (await sh(`${PNPM} install`, {}, onLine)) return fail(onLine, 'pnpm install');
+  if (await sh(`${PNPM} install --no-frozen-lockfile`, {}, onLine)) return fail(onLine, 'pnpm install');
 
   if (IS_WIN) await sh('taskkill /F /IM readest.exe', {}, onLine);
 
